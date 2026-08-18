@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Дія">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="Дія">
+  <meta name="description" content="Цифрові документи">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+  <title>Дія — Документи</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Arial, sans-serif;
+      background: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .phone {
+      width: 100%;
+      max-width: 390px;
+      height: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      background:
+        radial-gradient(ellipse 80% 60% at 15% 10%, rgba(180, 140, 230, 0.9) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 50% at 85% 15%, rgba(140, 185, 245, 0.75) 0%, transparent 50%),
+        radial-gradient(ellipse 65% 50% at 75% 85%, rgba(190, 230, 140, 0.8) 0%, transparent 55%),
+        radial-gradient(ellipse 55% 40% at 15% 80%, rgba(245, 220, 130, 0.75) 0%, transparent 50%),
+        linear-gradient(165deg, #d8c0f2 0%, #b8d4f5 32%, #ebe6b5 62%, #c5e8b5 100%);
+      background-size: 150% 150%, 160% 160%, 150% 150%, 155% 155%, 100% 100%;
+      animation: bgShift 20s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transform: translateZ(0);
+    }
+
+    @keyframes bgShift {
+      0% {
+        background-position: 0% 0%, 100% 10%, 90% 100%, 5% 95%, 0% 0%;
+      }
+      33% {
+        background-position: 40% 20%, 50% 30%, 50% 70%, 30% 60%, 0% 0%;
+      }
+      66% {
+        background-position: 15% 5%, 80% 50%, 70% 90%, 20% 80%, 0% 0%;
+      }
+      100% {
+        background-position: 0% 0%, 100% 10%, 90% 100%, 5% 95%, 0% 0%;
+      }
+    }
+
+    @media (min-width: 420px) {
+      .phone {
+        border-radius: 36px;
+        border: 7px solid #0a0a0a;
+        height: min(844px, 100dvh);
+        max-height: min(844px, 100dvh);
+        box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      }
+    }
+
+    .content {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      padding-top: 16px;
+    }
+
+    .cards-wrapper {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cards-track {
+      display: flex;
+      transition: transform 0.38s cubic-bezier(0.25, 0.85, 0.3, 1);
+      height: 100%;
+      align-items: center;
+      transform: translateZ(0);
+    }
+    .cards-track.dragging {
+      transition: none;
+      will-change: transform;
+    }
+
+    .card-outer {
+      width: 318px;
+      min-width: 318px;
+      margin: 0 11px;
+      height: 440px;
+      max-height: 88%;
+      perspective: 1400px;
+      flex-shrink: 0;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.0, 0.2, 1);
+      cursor: pointer;
+      contain: layout style;
+    }
+
+    .card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.06);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: rgba(255, 255, 255, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .card-back img {
+      width: 94%;
+      height: auto;
+      max-height: 94%;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+
+    .card-header {
+      padding: 18px 18px 6px;
+      font-size: 21px;
+      font-weight: 700;
+      color: #1a1a2e;
+      line-height: 1.25;
+      letter-spacing: -0.3px;
+      flex-shrink: 0;
+    }
+
+    .card-body {
+      display: flex;
+      padding: 2px 18px 6px;
+      gap: 12px;
+      flex: 0 0 auto;
+    }
+
+    .photo {
+      width: 112px;
+      height: 152px;
+      border-radius: 10px;
+      background: linear-gradient(165deg, #e8e9f0 0%, #d0d2dc 100%);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .photo::after {
+      content: "ФОТО";
+      font-size: 11px;
+      font-weight: 600;
+      color: #9ca3af;
+      letter-spacing: 0.6px;
+    }
+
+    .info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .info-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .info-label {
+      font-size: 11.5px;
+      color: #6b7280;
+      font-weight: 500;
+    }
+
+    .info-value {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+
+    .signature {
+      margin-top: 8px;
+      height: 52px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .signature svg {
+      height: 40px;
+      width: auto;
+      opacity: 0.75;
+    }
+
+    .signature img {
+      height: 48px;
+      width: auto;
+      max-width: 180px;
+      object-fit: contain;
+    }
+
+    .sig-canvas-wrap {
+      background: #2c2c2e;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .sig-canvas {
+      width: 100%;
+      height: 180px;
+      background: #fff;
+      border-radius: 10px;
+      touch-action: none;
+      display: block;
+    }
+    .sig-clear {
+      margin-top: 8px;
+      background: #3a3a3c;
+      border: none;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Education certificate card */
+    .card-edu .edu-body {
+      padding: 8px 20px 12px;
+      flex: 1 1 auto;
+    }
+    .edu-school {
+      font-size: 15px;
+      font-weight: 500;
+      color: #1a1a2e;
+      line-height: 1.4;
+      margin-bottom: 16px;
+    }
+    .edu-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .edu-bottom {
+      padding: 14px 18px 16px;
+    }
+    .edu-number {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a1a2e;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .copy-icon {
+      font-size: 16px;
+      opacity: 0.55;
+    }
+
+    .banner {
+      background: linear-gradient(90deg,
+        #22c55e 0%,
+        #4ade80 15%,
+        #86efac 28%,
+        #16a34a 42%,
+        #4ade80 55%,
+        #15803d 68%,
+        #4ade80 82%,
+        #22c55e 100%
+      );
+      background-size: 280% 100%;
+      animation: greenShimmer 11s ease-in-out infinite;
+      color: #052e16;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 0;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+      flex-shrink: 0;
+      margin-top: auto;
+      transform: translateZ(0);
+    }
+
+    .banner-track {
+      display: inline-block;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    .banner-track[data-banner="edoc"] {
+      animation: marquee 36s linear infinite;
+    }
+
+    .banner-track[data-banner="pass"],
+    .banner-track[data-banner="stud"] {
+      animation: marquee 12s linear infinite;
+    }
+
+    @keyframes marquee {
+      0%   { transform: translate3d(0,0,0); }
+      100% { transform: translate3d(-50%,0,0); }
+    }
+
+    @keyframes greenShimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50%      { background-position: 100% 50%; }
+    }
+
+    .name-block {
+      padding: 12px 18px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .name {
+      font-size: 18.5px;
+      font-weight: 700;
+      color: #1a1a2e;
+      line-height: 1.26;
+      text-transform: uppercase;
+      letter-spacing: 0.15px;
+    }
+
+    .menu-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #1a1a2e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .menu-btn::before {
+      content: "";
+      width: 3.2px;
+      height: 3.2px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 -5.2px 0 #fff, 0 5.2px 0 #fff;
+    }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 0 12px;
+      flex-shrink: 0;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.18);
+      transition: all 0.25s ease;
+      cursor: pointer;
+    }
+
+    .dot.active {
+      background: #1c1c2e;
+      width: 18px;
+      border-radius: 4px;
+    }
+
+    /* Bottom nav — always visible, safe area */
+    .bottom-nav {
+      flex-shrink: 0;
+      height: auto;
+      min-height: 62px;
+      background: #000000;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 6px 2px calc(8px + env(safe-area-inset-bottom, 0px));
+      z-index: 20;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 400;
+      opacity: 0.85;
+      min-width: 48px;
+    }
+
+    .nav-item.active {
+      opacity: 1;
+    }
+
+    .nav-icon {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-icon svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Smaller screens */
+    @media (max-height: 700px) {
+      .card-outer {
+        height: 390px;
+      }
+      .card-header {
+        padding: 14px 16px 5px;
+        font-size: 19px;
+      }
+      .photo {
+        width: 98px;
+        height: 134px;
+      }
+      .name {
+        font-size: 16px;
+      }
+      .content {
+        padding-top: 12px;
+      }
+    }
+
+    @media (max-height: 600px) {
+      .card-outer {
+        height: 340px;
+      }
+      .photo {
+        width: 84px;
+        height: 116px;
+      }
+    }
+
+    /* PIN Lock Screen */
+    .pin-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 200;
+      background: linear-gradient(180deg, #a8d4f0 0%, #b8e0d8 40%, #d4f0c8 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .pin-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .pin-title {
+      font-size: 22px;
+      font-weight: 500;
+      color: #1a1a2e;
+      margin-bottom: 36px;
+    }
+    .pin-dots {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 48px;
+    }
+    .pin-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.15);
+    }
+    .pin-dot.filled {
+      background: #1a1a2e;
+    }
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px 28px;
+      margin-bottom: 40px;
+    }
+    .pin-key {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.75);
+      border: none;
+      font-size: 28px;
+      font-weight: 400;
+      color: #1a1a2e;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .pin-key:active {
+      background: rgba(255,255,255,0.95);
+    }
+    .pin-key.empty {
+      background: transparent;
+      pointer-events: none;
+    }
+    .pin-key.backspace {
+      background: transparent;
+      font-size: 22px;
+    }
+    .pin-forgot {
+      font-size: 15px;
+      color: #1a1a2e;
+      opacity: 0.85;
+      margin-top: 10px;
+    }
+
+    /* Settings Panel */
+    .settings-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .settings-overlay.open {
+      display: flex;
+    }
+    .settings-panel {
+      width: 100%;
+      max-height: 85%;
+      background: #1c1c1e;
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      color: #fff;
+      overflow: hidden;
+    }
+    .settings-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 18px 10px;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .settings-close {
+      background: #3a3a3c;
+      border: none;
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .settings-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 0 14px 12px;
+      overflow-x: auto;
+    }
+    .settings-tab {
+      background: #2c2c2e;
+      border: none;
+      color: #aaa;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .settings-tab.active {
+      background: #0a84ff;
+      color: #fff;
+    }
+    .settings-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 18px 16px;
+    }
+    .settings-field {
+      margin-bottom: 14px;
+    }
+    .settings-field label {
+      display: block;
+      font-size: 12px;
+      color: #8e8e93;
+      margin-bottom: 5px;
+    }
+    .settings-field input[type="text"],
+    .settings-field input[type="date"] {
+      width: 100%;
+      background: #2c2c2e;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 12px;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    .settings-field input[type="file"] {
+      width: 100%;
+      font-size: 13px;
+      color: #aaa;
+    }
+    .photo-preview {
+      width: 80px;
+      height: 104px;
+      border-radius: 8px;
+      background: #2c2c2e;
+      object-fit: cover;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .settings-footer {
+      padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
+      border-top: 1px solid #2c2c2e;
+    }
+    .settings-apply {
+      width: 100%;
+      background: #0a84ff;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 14px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <!-- PIN Lock -->
+    <div class="pin-screen" id="pinScreen">
+      <div class="pin-title">Код для входу</div>
+      <div class="pin-dots" id="pinDots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+      <div class="pin-pad">
+        <button class="pin-key" data-num="1">1</button>
+        <button class="pin-key" data-num="2">2</button>
+        <button class="pin-key" data-num="3">3</button>
+        <button class="pin-key" data-num="4">4</button>
+        <button class="pin-key" data-num="5">5</button>
+        <button class="pin-key" data-num="6">6</button>
+        <button class="pin-key" data-num="7">7</button>
+        <button class="pin-key" data-num="8">8</button>
+        <button class="pin-key" data-num="9">9</button>
+        <button class="pin-key empty"></button>
+        <button class="pin-key" data-num="0">0</button>
+        <button class="pin-key backspace" id="pinBack">⌫</button>
+      </div>
+      <div class="pin-forgot">Не пам'ятаю код для входу</div>
+    </div>
+
+    <div class="content">
+      <div class="cards-wrapper" id="cardsWrapper">
+        <div class="cards-track" id="cardsTrack">
+
+          <!-- 1. єДокумент -->
+          <div class="card-outer">
+            <div class="card" data-flip>
+              <div class="card-face card-front">
+                <div class="card-header">єДокумент</div>
+                <div class="card-body">
+                  <div class="photo"></div>
+                  <div class="info">
+                    <div class="info-row">
+                      <span class="info-label">Дата<br>народження:</span>
+                      <span class="info-value">01.01.2000</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">РНОКПП:</span>
+                      <span class="info-value">0000000000</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="banner">
+                  <div class="banner-track" data-banner="edoc">під час воєнного стану. Ой у лузі червона калина • </div>
+                </div>
+                <div class="name-block">
+                  <div class="name">Прізвище<br>Ім'я<br>По батькові</div>
+                  <div class="menu-btn"></div>
+                </div>
+              </div>
+              <div class="card-face card-back">
+                <img src="qr.png" alt="QR">
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Паспорт громадянина України -->
+          <div class="card-outer">
+            <div class="card" data-flip>
+              <div class="card-face card-front">
+                <div class="card-header">Паспорт громадянина<br>України</div>
+                <div class="card-body">
+                  <div class="photo"></div>
+                  <div class="info">
+                    <div class="info-row">
+                      <span class="info-label">Дата<br>народження:</span>
+                      <span class="info-value">01.01.2000</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Номер:</span>
+                      <span class="info-value">000000000</span>
+                    </div>
+                    <div class="signature" id="passportSignature">
+                      <svg viewBox="0 0 110 36" fill="none" stroke="#1c1c2e" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 26 C18 8 28 30 40 14 C50 4 62 28 78 12 C88 4 100 22 105 18"/>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+                <div class="banner">
+                  <div class="banner-track" data-banner="pass">Документ оновлено • </div>
+                </div>
+                <div class="name-block">
+                  <div class="name">Прізвище<br>Ім'я<br>По батькові</div>
+                  <div class="menu-btn"></div>
+                </div>
+              </div>
+              <div class="card-face card-back">
+                <img src="qr.png" alt="QR">
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Свідоцтво про базову середню освіту -->
+          <div class="card-outer">
+            <div class="card" data-flip>
+              <div class="card-face card-front card-edu">
+                <div class="card-header">Свідоцтво про базову<br>середню освіту</div>
+                <div class="edu-body">
+                  <div class="edu-school" id="eduSchool">Коростенський міський ліцей №1<br>Житомирської області</div>
+                  <div class="edu-row">
+                    <span class="info-label">Дата видачі:</span>
+                    <span class="info-value" id="eduDate">04.06.2025</span>
+                  </div>
+                </div>
+                <div class="banner">
+                  <div class="banner-track" data-banner="stud">Документ оновлено • </div>
+                </div>
+                <div class="name-block edu-bottom">
+                  <div class="edu-number">
+                    <span id="eduNumber">ТМ 00000000</span>
+                    <span class="copy-icon">⧉</span>
+                  </div>
+                  <div class="menu-btn"></div>
+                </div>
+              </div>
+              <div class="card-face card-back">
+                <img src="qr.png" alt="QR">
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="dots" id="dots">
+        <div class="dot active" data-index="0"></div>
+        <div class="dot" data-index="1"></div>
+        <div class="dot" data-index="2"></div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <rect x="3.5" y="4" width="17" height="16" rx="2.5"/>
+            <path d="M7.5 9h9M7.5 12.5h9M7.5 16h6"/>
+          </svg>
+        </div>
+        <span>Стрічка</span>
+      </div>
+      <div class="nav-item active">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M7 3.5h7.5L19 8v12.5a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 20.5V5A1.5 1.5 0 0 1 7 3.5z"/>
+            <path d="M14.5 3.5V8H19"/>
+            <path d="M9 13h6.5M9 16.5h4"/>
+          </svg>
+        </div>
+        <span>Документи</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2.5l1.8 6.2L20 10.5l-6.2 1.8L12 18.5l-1.8-6.2L4 10.5l6.2-1.8L12 2.5z"/>
+            <path d="M18.5 15.5l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9.9-2.5z"/>
+          </svg>
+        </div>
+        <span>Дія.AI</span>
+      </div>
+      <div class="nav-item">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M13 2L4.5 13.5H12l-1 8.5 8.5-11.5H12.5L13 2z"/>
+          </svg>
+        </div>
+        <span>Сервіси</span>
+      </div>
+      <div class="nav-item" id="menuBtn">
+        <div class="nav-icon">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="3.8"/>
+            <path d="M4.5 19.5c0-3.8 3.2-6 7.5-6s7.5 2.2 7.5 6"/>
+          </svg>
+        </div>
+        <span>Меню</span>
+      </div>
+    </div>
+
+    <!-- Settings Panel -->
+    <div class="settings-overlay" id="settingsOverlay">
+      <div class="settings-panel">
+        <div class="settings-header">
+          <span>Налаштування</span>
+          <button class="settings-close" id="settingsClose">✕</button>
+        </div>
+        <div class="settings-tabs">
+          <button class="settings-tab active" data-card="0">єДокумент</button>
+          <button class="settings-tab" data-card="1">Паспорт</button>
+          <button class="settings-tab" data-card="2">Свідоцтво</button>
+        </div>
+        <div class="settings-body" id="settingsBody"></div>
+        <div class="settings-footer">
+          <button class="settings-apply" id="settingsApply">Застосувати</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const track = document.getElementById('cardsTrack');
+      const dots = document.querySelectorAll('.dot');
+      const outers = document.querySelectorAll('.card-outer');
+      const cards = document.querySelectorAll('.card[data-flip]');
+      const total = outers.length; // must be 3
+      let current = 0;
+      let startX = 0;
+      let currentX = 0;
+      let isDragging = false;
+      let cardWidth = 344;
+      let moved = false;
+
+      /* ===== PIN Lock ===== */
+      const CORRECT_PIN = '1212';
+      let pinValue = '';
+      const pinScreen = document.getElementById('pinScreen');
+      const pinDots = document.querySelectorAll('#pinDots .pin-dot');
+      const pinKeys = document.querySelectorAll('.pin-key[data-num]');
+      const pinBack = document.getElementById('pinBack');
+
+      function updatePinDots() {
+        pinDots.forEach((dot, i) => {
+          dot.classList.toggle('filled', i < pinValue.length);
+        });
+      }
+
+      function checkPin() {
+        if (pinValue.length < 4) return;
+        if (pinValue === CORRECT_PIN) {
+          pinScreen.classList.add('hidden');
+        } else {
+          // shake / reset
+          pinValue = '';
+          updatePinDots();
+          pinScreen.style.animation = 'none';
+          pinScreen.offsetHeight;
+          pinScreen.style.animation = 'pinShake 0.4s ease';
+        }
+      }
+
+      function onPinKey(num) {
+        if (pinValue.length >= 4) return;
+        pinValue += num;
+        updatePinDots();
+        if (pinValue.length === 4) {
+          checkPin();
+        }
+      }
+
+      pinKeys.forEach(key => {
+        key.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          onPinKey(key.getAttribute('data-num'));
+        });
+      });
+
+      pinBack.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        pinValue = pinValue.slice(0, -1);
+        updatePinDots();
+      });
+
+      // add shake keyframes
+      const shakeStyle = document.createElement('style');
+      shakeStyle.textContent = '@keyframes pinShake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-12px)} 40%{transform:translateX(12px)} 60%{transform:translateX(-8px)} 80%{transform:translateX(8px)} }';
+      document.head.appendChild(shakeStyle);
+
+      function pad(n) {
+        return n.toString().padStart(2, '0');
+      }
+
+      function formatDateTime() {
+        const now = new Date();
+        const h = pad(now.getHours());
+        const m = pad(now.getMinutes());
+        const d = pad(now.getDate());
+        const mo = pad(now.getMonth() + 1);
+        const y = now.getFullYear();
+        return { time: h + ':' + m, date: d + '.' + mo + '.' + y };
+      }
+
+      let lastBannerTime = '';
+
+      function updateBanners() {
+        const { time, date } = formatDateTime();
+        const timeKey = time + '|' + date;
+        const tracks = document.querySelectorAll('.banner-track');
+
+        tracks.forEach(el => {
+          const type = el.getAttribute('data-banner');
+          let text = '';
+          if (type === 'edoc') {
+            // пісня — не залежить від часу, ставимо один раз
+            if (el.dataset.ready === '1') return;
+            text = 'Ой у лузі червона калина похилилася, чогось наша славна Україна зажурилася. А ми тую червону калину підіймемо, а ми нашу славну Україну, гей-гей, розвеселимо! • ';
+            el.textContent = text + text;
+            el.dataset.ready = '1';
+          } else {
+            // дата/час — оновлюємо тільки коли змінилася хвилина
+            if (timeKey === lastBannerTime && el.dataset.ready === '1') return;
+            text = 'Документ оновлено о ' + time + ' | ' + date + ' • ';
+            el.textContent = text + text;
+            el.dataset.ready = '1';
+          }
+        });
+        lastBannerTime = timeKey;
+      }
+
+      let centerOffset = 0;
+
+      function updateCardWidth() {
+        if (!outers[0]) return;
+        const el = outers[0];
+        const style = getComputedStyle(el);
+        cardWidth = el.offsetWidth + parseFloat(style.marginLeft) + parseFloat(style.marginRight);
+        const wrapper = document.getElementById('cardsWrapper');
+        centerOffset = (wrapper.offsetWidth - cardWidth) / 2;
+      }
+
+      function goTo(index) {
+        current = Math.max(0, Math.min(index, total - 1));
+        track.style.transform = 'translateX(' + (centerOffset - current * cardWidth) + 'px)';
+        dots.forEach((d, i) => d.classList.toggle('active', i === current));
+      }
+
+      function onStart(e) {
+        isDragging = true;
+        moved = false;
+        startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+        currentX = startX;
+        track.classList.add('dragging');
+      }
+
+      function onMove(e) {
+        if (!isDragging) return;
+        currentX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+        const diff = currentX - startX;
+        if (Math.abs(diff) > 8) moved = true;
+        track.style.transform = 'translateX(' + (centerOffset - current * cardWidth + diff) + 'px)';
+      }
+
+      function onEnd() {
+        if (!isDragging) return;
+        isDragging = false;
+        track.classList.remove('dragging');
+        const diff = currentX - startX;
+        if (Math.abs(diff) > 50) {
+          if (diff < 0) goTo(current + 1);
+          else goTo(current - 1);
+        } else {
+          goTo(current);
+        }
+      }
+
+      const wrapper = document.getElementById('cardsWrapper');
+      wrapper.addEventListener('touchstart', onStart, { passive: true });
+      wrapper.addEventListener('touchmove', onMove, { passive: true });
+      wrapper.addEventListener('touchend', onEnd);
+      wrapper.addEventListener('mousedown', onStart);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const idx = parseInt(dot.getAttribute('data-index'), 10);
+          goTo(idx);
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') goTo(current + 1);
+        if (e.key === 'ArrowLeft') goTo(current - 1);
+      });
+
+      cards.forEach(card => {
+        card.addEventListener('click', () => {
+          if (moved) return;
+          card.classList.toggle('flipped');
+        });
+      });
+
+      /* ========== Settings + Save ========== */
+      const overlay = document.getElementById('settingsOverlay');
+      const settingsBody = document.getElementById('settingsBody');
+      const menuBtn = document.getElementById('menuBtn');
+      const settingsClose = document.getElementById('settingsClose');
+      const settingsApply = document.getElementById('settingsApply');
+      const settingsTabs = document.querySelectorAll('.settings-tab');
+      let activeCardIdx = 0;
+      let tempPhotos = [null, null, null];
+      const STORAGE_KEY = 'diia_docs_data';
+
+      const cardConfigs = [
+        {
+          fields: [
+            { key: 'surname', label: "Прізвище", selector: '.name', part: 0 },
+            { key: 'name', label: "Ім'я", selector: '.name', part: 1 },
+            { key: 'patronymic', label: "По батькові", selector: '.name', part: 2 },
+            { key: 'birth', label: "Дата народження", selector: '.info-row:nth-child(1) .info-value' },
+            { key: 'rnokpp', label: "РНОКПП", selector: '.info-row:nth-child(2) .info-value' }
+          ]
+        },
+        {
+          fields: [
+            { key: 'surname', label: "Прізвище", selector: '.name', part: 0 },
+            { key: 'name', label: "Ім'я", selector: '.name', part: 1 },
+            { key: 'patronymic', label: "По батькові", selector: '.name', part: 2 },
+            { key: 'birth', label: "Дата народження", selector: '.info-row:nth-child(1) .info-value' },
+            { key: 'number', label: "Номер", selector: '.info-row:nth-child(2) .info-value' }
+          ]
+        },
+        {
+          fields: [
+            { key: 'surname', label: "Прізвище", selector: '.name', part: 0 },
+            { key: 'name', label: "Ім'я", selector: '.name', part: 1 },
+            { key: 'patronymic', label: "По батькові", selector: '.name', part: 2 },
+            { key: 'school', label: "Навчальний заклад", selector: '#eduSchool' },
+            { key: 'issued', label: "Дата видачі", selector: '#eduDate' },
+            { key: 'number', label: "Номер (ТМ)", selector: '#eduNumber' }
+          ]
+        }
+      ];
+
+      function getCardFront(idx) {
+        return outers[idx].querySelector('.card-front');
+      }
+
+      function loadSavedData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveData(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          return true;
+        } catch (e) {
+          // quota exceeded — try without large photos
+          try {
+            const slim = JSON.parse(JSON.stringify(data));
+            if (slim.cards) {
+              slim.cards.forEach(function (c) {
+                if (c.photo && c.photo.length > 80000) c.photo = null;
+              });
+            }
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+            return true;
+          } catch (e2) {
+            console.warn('Не вдалося зберегти', e2);
+            return false;
+          }
+        }
+      }
+
+      function compressImage(file, maxSide, quality) {
+        return new Promise(function (resolve, reject) {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = function () {
+            URL.revokeObjectURL(url);
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w > h) {
+                h = Math.round(h * maxSide / w);
+                w = maxSide;
+              } else {
+                w = Math.round(w * maxSide / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(url);
+            reject(new Error('img'));
+          };
+          img.src = url;
+        });
+      }
+
+      function getCurrentData() {
+        const data = [];
+        for (let i = 0; i < 3; i++) {
+          const front = getCardFront(i);
+          const cfg = cardConfigs[i];
+          const item = { photo: null, fields: {} };
+
+          const photoEl = front.querySelector('.photo');
+          if (photoEl && photoEl.classList.contains('has-photo') && photoEl.style.backgroundImage) {
+            item.photo = photoEl.style.backgroundImage.slice(5, -2);
+          }
+
+          cfg.fields.forEach(f => {
+            if (f.part !== undefined) {
+              const nameEl = front.querySelector(f.selector);
+              if (!nameEl) return;
+              const parts = (nameEl.innerHTML || '').split('<br>');
+              item.fields[f.key] = (parts[f.part] || '').trim();
+            } else {
+              const el = front.querySelector(f.selector);
+              item.fields[f.key] = el ? el.textContent.trim() : '';
+            }
+          });
+          data.push(item);
+        }
+        return data;
+      }
+
+      function applyDataToCards(data) {
+        if (!data) return;
+        const list = Array.isArray(data) ? data : (data.cards || data);
+        if (!Array.isArray(list)) return;
+
+        list.forEach((item, idx) => {
+          if (idx > 2) return;
+          const front = getCardFront(idx);
+          const cfg = cardConfigs[idx];
+
+          if (item.photo) {
+            const photoEl = front.querySelector('.photo');
+            if (photoEl) {
+              photoEl.style.backgroundImage = 'url(' + item.photo + ')';
+              photoEl.style.backgroundSize = 'cover';
+              photoEl.style.backgroundPosition = 'center';
+              photoEl.classList.add('has-photo');
+              tempPhotos[idx] = item.photo;
+            }
+          }
+
+          const nameParts = [
+            (item.fields.surname || '').toUpperCase(),
+            (item.fields.name || '').toUpperCase(),
+            (item.fields.patronymic || '').toUpperCase()
+          ];
+          const nameEl = front.querySelector('.name');
+          if (nameEl) nameEl.innerHTML = nameParts.join('<br>');
+
+          cfg.fields.forEach(f => {
+            if (f.part !== undefined) return;
+            const el = front.querySelector(f.selector);
+            if (el && item.fields[f.key] !== undefined) {
+              if (f.key === 'school') {
+                el.innerHTML = item.fields[f.key].replace(/\n/g, '<br>');
+              } else {
+                el.textContent = item.fields[f.key];
+              }
+            }
+          });
+        });
+
+        if (data.signature) {
+          tempSignature = data.signature;
+          const sigBox = document.getElementById('passportSignature');
+          if (sigBox) {
+            sigBox.innerHTML = '<img src="' + data.signature + '" alt="Підпис">';
+          }
+        }
+      }
+
+      function renderSettingsForm(idx) {
+        activeCardIdx = idx;
+        const front = getCardFront(idx);
+        const cfg = cardConfigs[idx];
+        let html = '';
+
+        // === Photo (только для карточек с фото) ===
+        const photoEl = front.querySelector('.photo');
+        if (photoEl) {
+          const currentBg = photoEl.style.backgroundImage;
+          html += '<div class="settings-field"><label>Фото (тільки для цієї картки)</label>';
+          if (currentBg && currentBg !== 'none' && currentBg !== '') {
+            html += '<img class="photo-preview" id="photoPreview" src="' + currentBg.slice(5, -2) + '">';
+          } else {
+            html += '<img class="photo-preview" id="photoPreview" style="display:none">';
+          }
+          html += '<input type="file" id="photoInput" accept="image/*"></div>';
+        }
+
+        // === Common fields (ФИО + дата + РНОКПП) — применяются ко всем ===
+        html += '<div style="font-size:12px;color:#8e8e93;margin:10px 0 6px;">Спільні дані (для всіх карток)</div>';
+
+        // Берём значения из первой карточки (єДокумент) как источник правды
+        const firstFront = getCardFront(0);
+        const nameEl0 = firstFront.querySelector('.name');
+        const nameParts0 = (nameEl0.innerHTML || '').split('<br>');
+
+        const commonFields = [
+          { key: 'surname', label: "Прізвище", val: nameParts0[0] || '' },
+          { key: 'name', label: "Ім'я", val: nameParts0[1] || '' },
+          { key: 'patronymic', label: "По батькові", val: nameParts0[2] || '' },
+          { key: 'birth', label: "Дата народження", val: (firstFront.querySelector('.info-row:nth-child(1) .info-value') || {}).textContent || '' },
+          { key: 'rnokpp', label: "РНОКПП", val: (firstFront.querySelector('.info-row:nth-child(2) .info-value') || {}).textContent || '' }
+        ];
+
+        commonFields.forEach(f => {
+          html += '<div class="settings-field"><label>' + f.label + '</label>';
+          html += '<input type="text" data-key="' + f.key + '" value="' + (f.val || '').replace(/"/g, '&quot;') + '"></div>';
+        });
+
+        // === Unique fields of current card ===
+        const uniqueFields = cfg.fields.filter(f => f.part === undefined && f.key !== 'birth' && f.key !== 'rnokpp');
+        if (uniqueFields.length) {
+          html += '<div style="font-size:12px;color:#8e8e93;margin:14px 0 6px;">Тільки для цієї картки</div>';
+          uniqueFields.forEach(f => {
+            const el = front.querySelector(f.selector);
+            const val = el ? el.textContent.trim() : '';
+            html += '<div class="settings-field"><label>' + f.label + '</label>';
+            html += '<input type="text" data-key="' + f.key + '" value="' + val.replace(/"/g, '&quot;') + '"></div>';
+          });
+        }
+
+        // Signature canvas only for Passport
+        if (idx === 1) {
+          html += '<div style="font-size:12px;color:#8e8e93;margin:14px 0 6px;">Підпис (намалюй пальцем)</div>';
+          html += '<div class="sig-canvas-wrap"><canvas class="sig-canvas" id="sigCanvas"></canvas>';
+          html += '<button type="button" class="sig-clear" id="sigClear">Очистити</button></div>';
+        }
+
+        settingsBody.innerHTML = html;
+
+        const photoInput = document.getElementById('photoInput');
+        if (photoInput) {
+          photoInput.addEventListener('change', function () {
+            const file = this.files[0];
+            if (!file) return;
+            compressImage(file, 400, 0.72).then(function (dataUrl) {
+              tempPhotos[idx] = dataUrl;
+              const preview = document.getElementById('photoPreview');
+              if (preview) {
+                preview.src = dataUrl;
+                preview.style.display = 'block';
+              }
+            }).catch(function () {
+              const reader = new FileReader();
+              reader.onload = function (e) {
+                tempPhotos[idx] = e.target.result;
+                const preview = document.getElementById('photoPreview');
+                if (preview) {
+                  preview.src = e.target.result;
+                  preview.style.display = 'block';
+                }
+              };
+              reader.readAsDataURL(file);
+            });
+          });
+        }
+
+        if (idx === 1) {
+          initSignatureCanvas();
+        }
+      }
+
+      let tempSignature = null;
+
+      function initSignatureCanvas() {
+        const canvas = document.getElementById('sigCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * 2;
+        canvas.height = 180 * 2;
+        ctx.scale(2, 2);
+        ctx.lineWidth = 2.8;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#1a1a2e';
+
+        // restore previous if any
+        if (tempSignature) {
+          const img = new Image();
+          img.onload = () => ctx.drawImage(img, 0, 0, rect.width, 180);
+          img.src = tempSignature;
+        }
+
+        let drawing = false;
+        function getPos(e) {
+          const r = canvas.getBoundingClientRect();
+          const t = e.touches ? e.touches[0] : e;
+          return { x: t.clientX - r.left, y: t.clientY - r.top };
+        }
+        function start(e) {
+          e.preventDefault();
+          drawing = true;
+          const p = getPos(e);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+        }
+        function move(e) {
+          if (!drawing) return;
+          e.preventDefault();
+          const p = getPos(e);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+        }
+        function end() {
+          drawing = false;
+          tempSignature = canvas.toDataURL('image/png');
+        }
+
+        canvas.addEventListener('mousedown', start);
+        canvas.addEventListener('mousemove', move);
+        canvas.addEventListener('mouseup', end);
+        canvas.addEventListener('mouseleave', end);
+        canvas.addEventListener('touchstart', start, { passive: false });
+        canvas.addEventListener('touchmove', move, { passive: false });
+        canvas.addEventListener('touchend', end);
+
+        const clearBtn = document.getElementById('sigClear');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            tempSignature = null;
+          });
+        }
+      }
+
+      function applySettings() {
+        const idx = activeCardIdx;
+        const inputs = settingsBody.querySelectorAll('input[data-key]');
+
+        // Collect values from form
+        const values = {};
+        inputs.forEach(inp => {
+          values[inp.getAttribute('data-key')] = inp.value.trim();
+        });
+
+        const nameParts = [
+          (values.surname || '').toUpperCase(),
+          (values.name || '').toUpperCase(),
+          (values.patronymic || '').toUpperCase()
+        ];
+
+        // Apply common data (ФИО + дата народження + РНОКПП) to ALL cards
+        for (let i = 0; i < 3; i++) {
+          const front = getCardFront(i);
+          const nameEl = front.querySelector('.name');
+          if (nameEl) nameEl.innerHTML = nameParts.join('<br>');
+
+          // Дата народження — только на єДокумент (0) и Паспорт (1)
+          if ((i === 0 || i === 1) && values.birth !== undefined) {
+            const rows = front.querySelectorAll('.info-row');
+            rows.forEach(row => {
+              const label = row.querySelector('.info-label');
+              if (label && label.textContent.includes('народження')) {
+                const valEl = row.querySelector('.info-value');
+                if (valEl) valEl.textContent = values.birth;
+              }
+            });
+          }
+
+          // РНОКПП — только на єДокумент
+          if (i === 0 && values.rnokpp !== undefined) {
+            const rows = front.querySelectorAll('.info-row');
+            rows.forEach(row => {
+              const label = row.querySelector('.info-label');
+              if (label && label.textContent.includes('РНОКПП')) {
+                const valEl = row.querySelector('.info-value');
+                if (valEl) valEl.textContent = values.rnokpp;
+              }
+            });
+          }
+        }
+
+        // Photo — only for the active card
+        if (tempPhotos[idx]) {
+          const photoEl = getCardFront(idx).querySelector('.photo');
+          if (photoEl) {
+            photoEl.style.backgroundImage = 'url(' + tempPhotos[idx] + ')';
+            photoEl.style.backgroundSize = 'cover';
+            photoEl.style.backgroundPosition = 'center';
+            photoEl.classList.add('has-photo');
+          }
+        }
+
+        // Unique fields of the active card (номер, дійсний до и т.д.)
+        const cfg = cardConfigs[idx];
+        const front = getCardFront(idx);
+        cfg.fields.forEach(f => {
+          if (f.part !== undefined) return;
+          if (f.key === 'birth' || f.key === 'rnokpp') return;
+          const inp = settingsBody.querySelector('input[data-key="' + f.key + '"]');
+          if (!inp) return;
+          const el = front.querySelector(f.selector);
+          if (el) {
+            if (f.key === 'school') {
+              el.innerHTML = inp.value.trim().replace(/\n/g, '<br>');
+            } else {
+              el.textContent = inp.value.trim();
+            }
+          }
+        });
+
+        // Signature for passport
+        if (tempSignature) {
+          const sigBox = document.getElementById('passportSignature');
+          if (sigBox) {
+            sigBox.innerHTML = '<img src="' + tempSignature + '" alt="Підпис">';
+          }
+        }
+
+        // Save (including signature)
+        saveData({
+          cards: getCurrentData(),
+          signature: tempSignature || null
+        });
+
+        overlay.classList.remove('open');
+      }
+
+      menuBtn.addEventListener('click', () => {
+        renderSettingsForm(activeCardIdx);
+        overlay.classList.add('open');
+      });
+
+      settingsClose.addEventListener('click', () => {
+        overlay.classList.remove('open');
+      });
+
+      settingsApply.addEventListener('click', applySettings);
+
+      settingsTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          settingsTabs.forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          const idx = parseInt(tab.getAttribute('data-card'), 10);
+          renderSettingsForm(idx);
+        });
+      });
+
+      const style = document.createElement('style');
+      style.textContent = '.photo.has-photo::after { content: none !important; }';
+      document.head.appendChild(style);
+
+      function setCardPhoto(idx, url) {
+        const front = getCardFront(idx);
+        if (!front) return;
+        const photoEl = front.querySelector('.photo');
+        if (!photoEl) return;
+        photoEl.style.backgroundImage = 'url(' + url + ')';
+        photoEl.style.backgroundSize = 'cover';
+        photoEl.style.backgroundPosition = 'center';
+        photoEl.classList.add('has-photo');
+        tempPhotos[idx] = url;
+      }
+
+      // 1.png/1.jpg = єДокумент, 2.png/2.jpg = Паспорт
+      function loadDefaultPhotos() {
+        const map = [
+          { idx: 0, files: ['1.png', '1.jpg', '1.jpeg', '1.JPG', '1.JPEG'] },
+          { idx: 1, files: ['2.png', '2.jpg', '2.jpeg', '2.JPG', '2.JPEG'] }
+        ];
+        map.forEach(function (item) {
+          const front = getCardFront(item.idx);
+          if (!front) return;
+          const photoEl = front.querySelector('.photo');
+          if (!photoEl) return;
+          if (photoEl.classList.contains('has-photo')) return;
+
+          function tryNext(i) {
+            if (i >= item.files.length) return;
+            const src = item.files[i];
+            const img = new Image();
+            img.onload = function () {
+              setCardPhoto(item.idx, src);
+            };
+            img.onerror = function () {
+              tryNext(i + 1);
+            };
+            img.src = src + '?t=' + Date.now();
+          }
+          tryNext(0);
+        });
+      }
+
+      function init() {
+        const saved = loadSavedData();
+        if (saved) {
+          applyDataToCards(saved);
+        }
+        loadDefaultPhotos();
+
+        updateCardWidth();
+        goTo(0);
+        updateBanners();
+        requestAnimationFrame(() => {
+          updateCardWidth();
+          goTo(current);
+        });
+      }
+
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          updateCardWidth();
+          goTo(current);
+        }, 120);
+      });
+
+      setInterval(updateBanners, 60000);
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+
+      // PWA service worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
