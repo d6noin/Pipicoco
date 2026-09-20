@@ -116,11 +116,11 @@
     }
 
     .card-outer {
-      width: 330px;
-      min-width: 330px;
+      width: 308px;
+      min-width: 308px;
       margin: 0 10px;
-      height: 480px;
-      max-height: 90%;
+      height: 450px;
+      max-height: 88%;
       perspective: 1400px;
       flex-shrink: 0;
     }
@@ -187,8 +187,8 @@
     }
 
     .photo {
-      width: 128px;
-      height: 168px;
+      width: 118px;
+      height: 156px;
       border-radius: 12px;
       background: linear-gradient(165deg, #e8e9f0 0%, #d0d2dc 100%);
       flex-shrink: 0;
@@ -314,21 +314,20 @@
 
     .banner {
       background: linear-gradient(90deg,
-        #22c55e 0%,
-        #4ade80 15%,
-        #86efac 28%,
-        #16a34a 42%,
-        #4ade80 55%,
-        #15803d 68%,
-        #4ade80 82%,
-        #22c55e 100%
+        #b6ebc8 0%,
+        #c5f0d4 18%,
+        #a8e6c0 35%,
+        #9dddb5 50%,
+        #b6ebc8 65%,
+        #c8f2d8 82%,
+        #b6ebc8 100%
       );
-      background-size: 280% 100%;
-      animation: greenShimmer 11s ease-in-out infinite;
-      color: #052e16;
+      background-size: 250% 100%;
+      animation: greenShimmer 14s ease-in-out infinite;
+      color: #1a4d32;
       font-size: 12px;
       font-weight: 500;
-      padding: 7px 0;
+      padding: 8px 0;
       overflow: hidden;
       white-space: nowrap;
       position: relative;
@@ -583,6 +582,193 @@
       margin-top: 10px;
     }
 
+    /* Feed / Стрічка */
+    .tab-panel {
+      display: none;
+      flex: 1 1 auto;
+      min-height: 0;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .tab-panel.active {
+      display: flex;
+    }
+    .feed-screen {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 16px 20px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .feed-hello {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 16px;
+      letter-spacing: -0.4px;
+    }
+    .feed-card {
+      background: rgba(255,255,255,0.72);
+      border-radius: 18px;
+      padding: 16px 16px 14px;
+      margin-bottom: 18px;
+    }
+    .feed-card h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 8px;
+    }
+    .feed-card p {
+      font-size: 14px;
+      line-height: 1.4;
+      color: #3a3a3c;
+      margin-bottom: 12px;
+    }
+    .feed-card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .feed-dots-icons {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .feed-dot-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+    .feed-arrow {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #1a1a2e;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .feed-actions {
+      display: flex;
+      justify-content: space-around;
+      margin: 8px 0 20px;
+      text-align: center;
+    }
+    .feed-action {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 30%;
+    }
+    .feed-action-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: #1a1a2e;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .feed-action span {
+      font-size: 12px;
+      color: #1a1a2e;
+      line-height: 1.25;
+      font-weight: 500;
+    }
+    .feed-banner {
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 22px;
+      background: #0d1f12;
+      position: relative;
+      min-height: 140px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .feed-banner-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.5px;
+      margin-bottom: 18px;
+    }
+    .feed-banner-bot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      font-size: 14px;
+    }
+    .feed-section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin: 4px 0 12px;
+    }
+    .feed-news {
+      background: rgba(255,255,255,0.75);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+    .feed-news-top {
+      height: 100px;
+      background: linear-gradient(120deg, #c8e8a8, #a8d4f0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 32px;
+    }
+    .feed-news-body {
+      padding: 12px 14px 14px;
+    }
+    .feed-news-date {
+      font-size: 12px;
+      color: #8e8e93;
+      margin-bottom: 4px;
+    }
+    .feed-news-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a1a2e;
+      line-height: 1.35;
+    }
+    .feed-services {
+      background: rgba(255,255,255,0.8);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .feed-service {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 14px;
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      font-size: 16px;
+      font-weight: 500;
+      color: #1a1a2e;
+    }
+    .feed-service:last-child {
+      border-bottom: none;
+    }
+    .feed-service .feed-arrow {
+      width: 28px;
+      height: 28px;
+      font-size: 14px;
+    }
+
     /* Settings Panel */
     .settings-overlay {
       position: absolute;
@@ -728,6 +914,67 @@
       <div class="pin-forgot">Не пам'ятаю код для входу</div>
     </div>
 
+    <!-- Стрічка -->
+    <div class="tab-panel active" id="tabFeed">
+      <div class="feed-screen">
+        <div class="feed-hello" id="feedHello">Привіт 👋</div>
+
+        <div class="feed-card">
+          <h3>Незламність</h3>
+          <p>Мапа укриттів, Пунктів незламності та відділень Power Banking. Заява про відсутній зв'язок.</p>
+          <div class="feed-card-row">
+            <div class="feed-dots-icons">
+              <span class="feed-dot-icon" style="background:#0a84ff;color:#fff">●</span>
+              <span class="feed-dot-icon" style="background:#ffd60a;color:#000">⚡</span>
+              <span class="feed-dot-icon" style="background:#30d158;color:#fff">🏛</span>
+            </div>
+            <div class="feed-arrow">→</div>
+          </div>
+        </div>
+
+        <div class="feed-actions">
+          <div class="feed-action">
+            <div class="feed-action-icon">▢</div>
+            <span>Дія<br>Сканер</span>
+          </div>
+          <div class="feed-action">
+            <div class="feed-action-icon">₴</div>
+            <span>Військові<br>облігації</span>
+          </div>
+          <div class="feed-action">
+            <div class="feed-action-icon">📵</div>
+            <span>Відсутній<br>зв'язок</span>
+          </div>
+        </div>
+
+        <div class="feed-banner">
+          <div class="feed-banner-title">ЛІНІЯ<br>ДРОНІВ</div>
+          <div class="feed-banner-bot">
+            <span>Змінити хід подій</span>
+            <div class="feed-arrow" style="background:#fff;color:#111">→</div>
+          </div>
+        </div>
+
+        <div class="feed-section-title">Що нового?</div>
+        <div class="feed-news">
+          <div class="feed-news-top">📱 🔄</div>
+          <div class="feed-news-body">
+            <div class="feed-news-date" id="feedNewsDate">сьогодні</div>
+            <div class="feed-news-text">Оновіть застосунок Дії: КЕП переходять на новий стандарт</div>
+          </div>
+        </div>
+
+        <div class="feed-section-title">Популярні послуги</div>
+        <div class="feed-services">
+          <div class="feed-service">Опитування <span class="feed-arrow">→</span></div>
+          <div class="feed-service">Заміна водійського посвідчення <span class="feed-arrow">→</span></div>
+          <div class="feed-service">Податки ФОП <span class="feed-arrow">→</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Документи -->
+    <div class="tab-panel" id="tabDocs">
     <div class="content">
       <div class="cards-wrapper" id="cardsWrapper">
         <div class="cards-track" id="cardsTrack">
@@ -839,9 +1086,10 @@
         <div class="dot" data-index="2"></div>
       </div>
     </div>
+    </div>
 
     <div class="bottom-nav">
-      <div class="nav-item">
+      <div class="nav-item active" data-tab="feed">
         <div class="nav-icon">
           <svg viewBox="0 0 24 24">
             <rect x="3.5" y="4" width="17" height="16" rx="2.5"/>
@@ -850,7 +1098,7 @@
         </div>
         <span>Стрічка</span>
       </div>
-      <div class="nav-item active">
+      <div class="nav-item" data-tab="docs">
         <div class="nav-icon">
           <svg viewBox="0 0 24 24">
             <path d="M7 3.5h7.5L19 8v12.5a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 20.5V5A1.5 1.5 0 0 1 7 3.5z"/>
@@ -940,8 +1188,9 @@
         if (pinValue.length < 4) return;
         if (pinValue === CORRECT_PIN) {
           pinScreen.classList.add('hidden');
+          switchTab('feed');
+          updateFeedHello();
         } else {
-          // shake / reset
           pinValue = '';
           updatePinDots();
           pinScreen.style.animation = 'none';
@@ -949,6 +1198,56 @@
           pinScreen.style.animation = 'pinShake 0.4s ease';
         }
       }
+
+      function getDisplayName() {
+        try {
+          const front = getCardFront(0);
+          if (!front) return '';
+          const nameEl = front.querySelector('.name');
+          if (!nameEl) return '';
+          const parts = (nameEl.innerHTML || '').split('<br>').map(function (s) {
+            return s.replace(/<[^>]+>/g, '').trim();
+          }).filter(Boolean);
+          // Ім'я — другий рядок (Прізвище / Ім'я / По батькові)
+          if (parts.length >= 2) return parts[1];
+          if (parts.length === 1) return parts[0];
+        } catch (e) {}
+        return '';
+      }
+
+      function updateFeedHello() {
+        const el = document.getElementById('feedHello');
+        if (!el) return;
+        const name = getDisplayName();
+        const nice = name && name.toLowerCase() !== "ім'я" && name !== 'ІМ\'Я'
+          ? name.charAt(0) + name.slice(1).toLowerCase()
+          : '';
+        el.textContent = nice ? ('Привіт, ' + nice + ' 👋') : 'Привіт 👋';
+      }
+
+      function switchTab(tab) {
+        const feed = document.getElementById('tabFeed');
+        const docs = document.getElementById('tabDocs');
+        if (!feed || !docs) return;
+        feed.classList.toggle('active', tab === 'feed');
+        docs.classList.toggle('active', tab === 'docs');
+        document.querySelectorAll('.nav-item[data-tab]').forEach(function (n) {
+          n.classList.toggle('active', n.getAttribute('data-tab') === tab);
+        });
+        if (tab === 'docs') {
+          setTimeout(function () {
+            updateCardWidth();
+            goTo(current);
+          }, 50);
+        }
+        if (tab === 'feed') updateFeedHello();
+      }
+
+      document.querySelectorAll('.nav-item[data-tab]').forEach(function (n) {
+        n.addEventListener('click', function () {
+          switchTab(n.getAttribute('data-tab'));
+        });
+      });
 
       function onPinKey(num) {
         if (pinValue.length >= 4) return;
@@ -1527,6 +1826,7 @@
           signature: tempSignature || null
         });
 
+        updateFeedHello();
         overlay.classList.remove('open');
       }
 
